@@ -1,14 +1,15 @@
 [package]
-name         = "tokio_worker"
-description  = "Asynchronous, message-driven workers for Tokio applications"
-version      = "0.1.0"
-edition      = "2024"
-authors      = ["Awiteb <a@4rs.nl>"]
-license      = "MIT"
-repository   = "https://git.4rs.nl/awiteb/tokio_worker.git"
-readme       = "README.md"
-rust-version = "1.85.1"
-keywords     = ["tokio", "worker"]
+name          = "tokio_worker"
+description   = "Asynchronous, message-driven workers for Tokio applications"
+version       = "0.1.0"
+edition       = "2024"
+authors       = ["Awiteb <a@4rs.nl>"]
+license       = "MIT"
+repository    = "https://git.4rs.nl/awiteb/tokio_worker.git"
+documentation = "https://docs.rs/tokio_worker"
+readme        = "README.md"
+rust-version  = "1.85.1"
+keywords      = ["tokio", "worker"]
 
 [dependencies]
 tokio = { version = "1", features = ["sync", "rt"] }
