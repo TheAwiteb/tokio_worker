@@ -114,14 +114,6 @@ impl tokio_worker::Worker for Counter {
             None
         })
     }
-
-    fn on_start<'a>(&'a mut self) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
-        Box::pin(async move { })
-    }
-
-    fn on_stop<'a>(&'a mut self) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
-        Box::pin(async move { })
-    }
 }
 
 #[tokio::main]
