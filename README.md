@@ -156,6 +156,10 @@ instance of each type to be registered. To handle multiple workers of the
 same type concurrently, implement a worker pool within the `Worker`'s `call`
 method. Contribution are welcome to support this feature.
 
+## Examples
+
+Check out the `examples` directory for more examples.
+
 ## Contributing
 
 Contributions to `tokio_worker` are welcome! You can help by opening issues
