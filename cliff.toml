@@ -19,16 +19,16 @@ body = """
     ## [{{ version | trim_start_matches(pat="v") }}] - {{ timestamp | date(format="%Y-%m-%d") }}
 {% else %}
     ## Unreleased
-{% endif %}
+{% endif -%}
 {% if commits | group_by(attribute="group") | length != 0 -%}
-    {% for group, commits in commits | group_by(attribute="group") -%}
+    {% for group, commits in commits | group_by(attribute="group") %}
         ### {{ group | upper_first }}
         {% for commit in commits %}
             - {{ commit.message | split(pat="\n") | first | split(pat=":") | slice(start=1) | join(sep=":") | trim | upper_first }} - \
                 by {{ commit.author.name}}\
         {% endfor %}
     {% endfor -%}\n
-{% else -%}
+{% else %}
     No notable changes
 {% endif -%}
 """

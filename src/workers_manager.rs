@@ -102,7 +102,10 @@ impl WorkersManager {
     ///
     /// Returns an error if the channel is closed or the reply sender is
     /// dropped.
-    pub async fn send<W>(&self, msg: W::WorkerMessage) -> Result<W::WorkerReply, ManagerError>
+    pub async fn send<W>(
+        &self,
+        msg: impl Into<W::WorkerMessage>,
+    ) -> Result<W::WorkerReply, ManagerError>
     where
         W: Worker,
     {
@@ -110,7 +113,7 @@ impl WorkersManager {
 
         let (reply_tx, reply_rx) = oneshot::channel();
         worker_tx
-            .send((msg, reply_tx))
+            .send((msg.into(), reply_tx))
             .await
             .map_err(|_| ManagerError::ChannelClosed)?;
 
@@ -121,7 +124,7 @@ impl WorkersManager {
     /// Sends a message to the worker without waiting for a response. The
     /// message is dispatched immediately, and the function returns once the
     /// message is sent.
-    pub async fn fire_send<W>(&self, msg: W::WorkerMessage) -> Result<(), ManagerError>
+    pub async fn fire_send<W>(&self, msg: impl Into<W::WorkerMessage>) -> Result<(), ManagerError>
     where
         W: Worker,
     {
@@ -131,7 +134,7 @@ impl WorkersManager {
         drop(reply_rx);
 
         worker_tx
-            .send((msg, reply_tx))
+            .send((msg.into(), reply_tx))
             .await
             .map_err(|_| ManagerError::ChannelClosed)?;
 

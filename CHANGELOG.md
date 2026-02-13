@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Added
+
+- Take `Into<WorkerMessage>` in `send` and `fire_send` - by Awiteb
+
 ### Dependencies
 
 - Add `time` feature to `dev-dependencies.tokio` - by Awiteb
