@@ -28,7 +28,7 @@ handle their replies asynchronously, all while ensuring graceful shutdown.
 use std::future::Future;
 use std::pin::Pin;
 
-use tokio_worker::ManagerError;
+use tokio_worker::{ManagerError, WorkerOutput};
 
 #[derive(Default)]
 struct Counter {
@@ -46,10 +46,7 @@ impl tokio_worker::Worker for Counter {
     type WorkerMessage = CounterMsg;
     type WorkerReply = Option<u8>;
 
-    fn call<'a>(
-        &'a mut self,
-        msg: Self::WorkerMessage,
-    ) -> Pin<Box<dyn Future<Output = Self::WorkerReply> + Send + 'a>> {
+    fn call<'a>(&'a mut self, msg: Self::WorkerMessage) -> WorkerOutput<'a, Self::WorkerReply> {
         Box::pin(async move {
             println!("CALL: {msg:?}");
             match msg {
@@ -61,13 +58,13 @@ impl tokio_worker::Worker for Counter {
         })
     }
 
-    fn on_start<'a>(&'a mut self) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
+    fn on_start<'a>(&'a mut self) -> WorkerOutput<'a, ()> {
         Box::pin(async move {
             println!("ON START COUNTER");
         })
     }
 
-    fn on_stop<'a>(&'a mut self) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
+    fn on_stop<'a>(&'a mut self) -> WorkerOutput<'a, ()> {
         Box::pin(async move {
             println!("ON STOP COUNTER");
         })
@@ -83,7 +80,7 @@ impl tokio_worker::Worker for Counter {
 ```rust
 use std::future::Future;
 use std::pin::Pin;
-use tokio_worker::{ManagerError, WorkersManager};
+use tokio_worker::{ManagerError, WorkerOutput, WorkersManager};
 
 #[derive(Default)]
 struct Counter {
@@ -101,10 +98,7 @@ impl tokio_worker::Worker for Counter {
     type WorkerMessage = CounterMsg;
     type WorkerReply = Option<u8>;
 
-    fn call<'a>(
-        &'a mut self,
-        msg: Self::WorkerMessage,
-    ) -> Pin<Box<dyn Future<Output = Self::WorkerReply> + Send + 'a>> {
+    fn call<'a>(&'a mut self, msg: Self::WorkerMessage) -> WorkerOutput<'a, Self::WorkerReply> {
         Box::pin(async move {
             match msg {
                 CounterMsg::Inc => self.counter = self.counter.saturating_add(1),

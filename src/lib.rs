@@ -19,7 +19,7 @@ mod worker;
 mod worker_runner;
 mod workers_manager;
 
-pub use self::worker::Worker;
+pub use self::worker::{Worker, WorkerOutput};
 pub use self::worker_runner::WorkerRunner;
 pub use self::workers_manager::{ManagerError, WorkersManager};
 

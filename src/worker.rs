@@ -13,6 +13,9 @@
 use std::future::Future;
 use std::pin::Pin;
 
+/// Represents the worker output
+pub type WorkerOutput<'a, O> = Pin<Box<dyn Future<Output = O> + Send + 'a>>;
+
 /// Trait defining the behavior of a worker.
 pub trait Worker: Send + 'static {
     /// Represents the type of message the worker can handle.
@@ -21,17 +24,14 @@ pub trait Worker: Send + 'static {
     type WorkerReply: Send + 'static;
 
     /// Executes when the worker starts, allowing initialization tasks.
-    fn on_start<'a>(&'a mut self) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
+    fn on_start<'a>(&'a mut self) -> WorkerOutput<'a, ()> {
         Box::pin(async move {})
     }
     /// Executes when the worker stops, allowing cleanup tasks.
-    fn on_stop<'a>(&'a mut self) -> Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
+    fn on_stop<'a>(&'a mut self) -> WorkerOutput<'a, ()> {
         Box::pin(async move {})
     }
 
     /// Call the worker with a message.
-    fn call<'a>(
-        &'a mut self,
-        msg: Self::WorkerMessage,
-    ) -> Pin<Box<dyn Future<Output = Self::WorkerReply> + Send + 'a>>;
+    fn call<'a>(&'a mut self, msg: Self::WorkerMessage) -> WorkerOutput<'a, Self::WorkerReply>;
 }

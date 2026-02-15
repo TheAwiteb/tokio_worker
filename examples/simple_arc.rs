@@ -3,7 +3,7 @@
 
 use std::{sync::Arc, time::Duration};
 
-use tokio_worker::{ManagerError, WorkersManager};
+use tokio_worker::{ManagerError, WorkerOutput, WorkersManager};
 
 #[derive(Default)]
 struct Counter(i32);
@@ -12,17 +12,14 @@ impl tokio_worker::Worker for Counter {
     type WorkerMessage = i32;
     type WorkerReply = i32;
 
-    fn call<'a>(
-        &'a mut self,
-        msg: Self::WorkerMessage,
-    ) -> std::pin::Pin<Box<dyn Future<Output = Self::WorkerReply> + Send + 'a>> {
+    fn call<'a>(&'a mut self, msg: Self::WorkerMessage) -> WorkerOutput<'a, Self::WorkerReply> {
         Box::pin(async move {
             self.0 = self.0.saturating_add(msg);
             self.0
         })
     }
 
-    fn on_stop<'a>(&'a mut self) -> std::pin::Pin<Box<dyn Future<Output = ()> + Send + 'a>> {
+    fn on_stop<'a>(&'a mut self) -> WorkerOutput<'a, ()> {
         Box::pin(async move {
             println!("Stop with sum of `{}`", self.0);
         })

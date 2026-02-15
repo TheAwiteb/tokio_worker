@@ -10,10 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Take `Into<WorkerMessage>` in `send` and `fire_send` - by Awiteb
+- `WorkerOutput` type alias - by Awiteb
 
 ### Dependencies
 
 - Add `time` feature to `dev-dependencies.tokio` - by Awiteb
+
+### Documentation
+
+- Improve functions docs - by Awiteb
 
 ## [0.1.1] - 2026-02-12
 
