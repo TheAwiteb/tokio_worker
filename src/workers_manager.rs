@@ -38,12 +38,11 @@ pub enum ManagerError {
     ReplySenderDropped,
 }
 
-/// Coordinates worker threads and their communication channels.
+/// Coordinates workers threads and their communication channels.
 pub struct WorkersManager {
     /// Handles for joining worker threads.
     join_handles: Vec<JoinHandle<()>>,
-    /// Maps worker types to their communication senders. Each worker must have
-    /// a unique combination of message and reply types.
+    /// Maps worker types to their communication senders.
     workers:      HashMap<TypeId, Box<dyn Any + Sync + Send + 'static>>,
 }
 
@@ -59,9 +58,9 @@ impl WorkersManager {
     /// Adds a new worker to the manager. The worker must implement the `Worker`
     /// trait.
     ///
-    /// The `buffer_size` determines the capacity of the channel for sending
-    /// work to this worker. Returns an error if a worker with the same message
-    /// type already exists.
+    /// The `buffer_size` determines the capacity of the channel used to send
+    /// work to this worker. Returns an error if a worker of the same type
+    /// has already been registered.
     pub fn add_worker<W>(&mut self, worker: W, buffer_size: usize) -> Result<(), ManagerError>
     where
         W: Worker,
@@ -81,8 +80,10 @@ impl WorkersManager {
         Ok(())
     }
 
-    /// Retrieves the worker associated with the given message and reply message
-    /// types.
+    /// Gets the channel for sending work to a worker.
+    ///
+    /// Returns `Ok(&WorkSender<W>)` if the worker exists, otherwise returns
+    /// `ManagerError::WorkerNotFound`.
     #[inline]
     fn get_worker_tx<W>(&self) -> Result<&WorkSender<W>, ManagerError>
     where
@@ -97,11 +98,10 @@ impl WorkersManager {
             .ok_or(ManagerError::WorkerNotFound)
     }
 
-    /// Sends a message to a worker and waits for a reply. The worker is
-    /// identified by the message type.
+    /// Sends a message to a worker and waits for a response.
     ///
-    /// Returns an error if the channel is closed or the reply sender is
-    /// dropped.
+    /// This will fail if the channel to the worker is closed,
+    /// or if the worker drops the response sender without replying.
     pub async fn send<W>(
         &self,
         msg: impl Into<W::WorkerMessage>,
@@ -121,9 +121,11 @@ impl WorkersManager {
         reply_rx.await.map_err(|_| ManagerError::ReplySenderDropped)
     }
 
-    /// Sends a message to the worker without waiting for a response. The
-    /// message is dispatched immediately, and the function returns once the
-    /// message is sent.
+    /// Sends a message to the worker without waiting for a response.
+    ///
+    /// The function returns after the message is placed in the worker's
+    /// channel, without waiting for the worker to process it or send any
+    /// response.
     pub async fn fire_send<W>(&self, msg: impl Into<W::WorkerMessage>) -> Result<(), ManagerError>
     where
         W: Worker,
@@ -141,9 +143,8 @@ impl WorkersManager {
         Ok(())
     }
 
-    /// Ensures all workers finish processing their current tasks and stops them
-    /// gracefully. Without calling this method, dropping the workers will only
-    /// close their channels without waiting for them to complete.
+    /// Gracefully stops the workers, ensuring they complete their current tasks
+    /// and finish `on_stop` function.
     pub async fn stop(self) {
         // Drop the workers (close the channels)
         drop(self.workers);
